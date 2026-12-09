@@ -1,7 +1,8 @@
 # The image a Pipemesh hosted job runs in when it names no image:
 # (DESIGN-V79). Ubuntu 24.04, like GitHub's runners, so a script brought
 # from Actions keeps its `sudo apt-get install`. What the Pipemesh bootstrap
-# needs (bash, git, curl, tar) and what most jobs reach for: jq, Python 3,
+# needs (bash, git, curl, tar, and zstd, which it otherwise fetches from
+# the instance: DESIGN-V155) and what most jobs reach for: jq, Python 3,
 # Node LTS, the AWS CLI, and Docker (CLI, daemon, buildx, compose; a job with
 # `dockerd: true` gets this image's daemon started for it). Other languages
 # come from a job's own image:.
@@ -25,7 +26,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
          bash ca-certificates curl git gnupg gzip jq less make openssh-client procps \
-         python3 python3-pip python3-venv sudo tar tzdata unzip wget xz-utils zip \
+         python3 python3-pip python3-venv sudo tar tzdata unzip wget xz-utils zip zstd \
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /usr/lib/python3*/EXTERNALLY-MANAGED
 

@@ -8,7 +8,7 @@ set -euo pipefail
 echo "[probe] $(uname -m), ${PRETTY_NAME}"
 
 missing=()
-for tool in bash git curl wget tar gzip unzip zip xz jq make ssh python3 pip3 node npm npx aws docker sudo; do
+for tool in bash git curl wget tar gzip unzip zip xz zstd jq make ssh python3 pip3 node npm npx aws docker sudo; do
   command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -18,6 +18,7 @@ fi
 
 git --version
 jq --version
+zstd --version
 python3 --version
 node --version
 echo "npm $(npm --version)"
