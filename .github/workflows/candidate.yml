@@ -1,0 +1,60 @@
+# Copies a candidate of pipemesh/runner (the index the build stage made in
+# ECR, not yet probed) to ghcr.io/pipemesh/runner:candidate-<sha>, so the
+# probes can run in it: the linux-* runners' machines have no IAM role and
+# can't pull from ECR (pipemesh-cloud#1325). Dispatched by the
+# `candidate_ghcr` job of pipemesh.yaml. The index is copied, not rebuilt:
+# the digest the probes run is the one `publish` releases (checked below).
+# A candidate tag is not a release; r<revision> and latest come from
+# ghcr.yml once the probes pass. Credentials as in ghcr.yml: ECR through the
+# pipemesh-runner-copy role (GitHub's OIDC token, main only), GHCR with the
+# run's own GITHUB_TOKEN; nothing is stored.
+on:
+  workflow_dispatch:
+    inputs:
+      pipemesh_sha:
+        type: string
+        required: true
+      pipemesh_run:
+        type: string
+        required: true
+run-name: candidate · ${{ inputs.pipemesh_run }}
+permissions:
+  id-token: write
+  contents: read
+  packages: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      # The job's consumed entry: the index (ECR ref@digest) as CANDIDATE.
+      - uses: pipemesh/consume@3a92b99384f929b8190e85eaf15080788f9d8901 # v1.2.0
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::524843732687:role/pipemesh-runner-copy
+          aws-region: us-east-1
+      - run: aws ecr get-login-password | docker login --username AWS --password-stdin 524843732687.dkr.ecr.us-east-1.amazonaws.com
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: copy
+        env:
+          SHA: ${{ inputs.pipemesh_sha }}
+        run: |
+          set -euo pipefail
+          src=$CANDIDATE digest=${CANDIDATE#*@}
+          [[ "$src" == 524843732687.dkr.ecr.us-east-1.amazonaws.com/pipemesh/runner@sha256:* ]] || { echo "unexpected candidate reference: $src"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{7,40}$ ]] || { echo "unexpected sha: $SHA"; exit 1; }
+          tag="candidate-${SHA:0:12}"
+          docker buildx imagetools create -t "ghcr.io/pipemesh/runner:$tag" "$src"
+          got=$(docker buildx imagetools inspect "ghcr.io/pipemesh/runner:$tag" --format '{{.Manifest.Digest}}')
+          [ "$got" = "$digest" ] || { echo "GHCR digest $got is not the candidate digest $digest"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "ghcr.io/pipemesh/runner:$tag = $digest"
+      - uses: pipemesh/produce@c033130934389f45a05989a3076807079316a56a # v1.1.2
+        with:
+          key: image
+          type: oci
+          ref: ghcr.io/pipemesh/runner
+          digest: ${{ steps.copy.outputs.digest }}
