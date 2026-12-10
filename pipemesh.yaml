@@ -102,14 +102,29 @@ pipeline:
         digest=$(docker buildx imagetools inspect "$IMAGE:build-$CI_COMMIT_SHORT_SHA" --format '{{json .Manifest}}' | jq -r .digest)
         pipemesh produce oci image --ref "$IMAGE" --digest "$digest"
 
+    # The index, copied as it is (same digest) to
+    # ghcr.io/pipemesh/runner:candidate-<sha> for the probes to run in: the
+    # linux-* runners' machines have no IAM role, so they can't pull it from
+    # ECR. A candidate is public before it is probed, but no release points
+    # at it: publish tags the ECR index, and publish_ghcr copies it as
+    # r<revision> and latest.
+    candidate_ghcr:
+      job_type: build
+      stage: build
+      consumes:
+        CANDIDATE: index/image
+      produces:
+        image: oci
+      github_actions: candidate.yml
+
     # What every release must pass, in the image itself, on each
-    # architecture; and its own Docker daemon, which `dockerd: true` starts.
+    # architecture; and its own Docker daemon, which the runner gives.
     probe_arm64:
       job_type: build
       stage: probe
       runner: linux-arm64-small
       consumes:
-        JOB_IMAGE: index/image
+        JOB_IMAGE: candidate_ghcr/image
       image: !env JOB_IMAGE
       checkout:
         - probe
@@ -120,7 +135,7 @@ pipeline:
       stage: probe
       runner: linux-amd64-small
       consumes:
-        JOB_IMAGE: index/image
+        JOB_IMAGE: candidate_ghcr/image
       image: !env JOB_IMAGE
       checkout:
         - probe
@@ -132,7 +147,7 @@ pipeline:
       runner: linux-arm64-small
       dockerd: true
       consumes:
-        JOB_IMAGE: index/image
+        JOB_IMAGE: candidate_ghcr/image
       image: !env JOB_IMAGE
       checkout:
         - probe
@@ -144,7 +159,7 @@ pipeline:
       runner: linux-amd64-small
       dockerd: true
       consumes:
-        JOB_IMAGE: index/image
+        JOB_IMAGE: candidate_ghcr/image
       image: !env JOB_IMAGE
       checkout:
         - probe
