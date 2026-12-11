@@ -8,7 +8,7 @@
 # infra/lib/app-stack.ts, and a release reaches it when a pipemesh-cloud
 # pull request bumps that (security review 2026-10-30, C7).
 
-# The build jobs run in a released runner image (r5), pinned by digest and
+# The build jobs run in a released runner image (r12), pinned by digest and
 # bumped deliberately (the `image:` below), so a bad release can't break the jobs
 # that would replace it. It's pulled from GHCR, which is public: the linux-*
 # runners' machines have no IAM role, so they can't pull from ECR.
@@ -34,7 +34,7 @@ pipeline:
       stage: build
       runner: linux-arm64-small
       dockerd: true
-      image: ghcr.io/pipemesh/runner:r5@sha256:303de95fc4f059e2647caa67dafb9bffb0c489bf67828b7df2c91723e41b214b
+      image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       checkout:
         - runner
       setup:
@@ -58,7 +58,7 @@ pipeline:
       stage: build
       runner: linux-amd64-small
       dockerd: true
-      image: ghcr.io/pipemesh/runner:r5@sha256:303de95fc4f059e2647caa67dafb9bffb0c489bf67828b7df2c91723e41b214b
+      image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       checkout:
         - runner
       setup:
@@ -82,7 +82,7 @@ pipeline:
       job_type: build
       stage: build
       checkout: false
-      image: ghcr.io/pipemesh/runner:r5@sha256:303de95fc4f059e2647caa67dafb9bffb0c489bf67828b7df2c91723e41b214b
+      image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       consumes:
         ARM64: build_arm64/arm64
         AMD64: build_amd64/amd64
@@ -174,7 +174,7 @@ pipeline:
       job_type: deploy
       production: true
       stage: publish
-      image: ghcr.io/pipemesh/runner:r5@sha256:303de95fc4f059e2647caa67dafb9bffb0c489bf67828b7df2c91723e41b214b
+      image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       needs:
         - probe_arm64
         - probe_amd64
@@ -237,7 +237,7 @@ checks:
       stage: checks
       runner: linux-arm64-small
       dockerd: true
-      image: ghcr.io/pipemesh/runner:r5@sha256:303de95fc4f059e2647caa67dafb9bffb0c489bf67828b7df2c91723e41b214b
+      image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       checkout:
         - runner
         - probe
@@ -250,7 +250,7 @@ checks:
       stage: checks
       runner: linux-amd64-small
       dockerd: true
-      image: ghcr.io/pipemesh/runner:r5@sha256:303de95fc4f059e2647caa67dafb9bffb0c489bf67828b7df2c91723e41b214b
+      image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       checkout:
         - runner
         - probe
