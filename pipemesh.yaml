@@ -199,11 +199,17 @@ pipeline:
     # reads it with consumes: { RUNNER_IMAGE: github.com/pipemesh/runner-images:runner }
     # and image: !env RUNNER_IMAGE; each revision pins one version. It
     # changes nothing for the hosted fleet, which still runs DEFAULT_JOB_IMAGE.
+    #
+    # After publish_ghcr too: a consumer that pulls the release from GHCR
+    # (the chart's default job image is the GHCR copy) must not get a digest
+    # GHCR doesn't serve yet. The two ran seconds apart, with nothing
+    # ordering them.
     export_runner:
       job_type: export
       stage: publish
       needs:
         - publish
+        - publish_ghcr
       exports:
         runner: index/image
 
