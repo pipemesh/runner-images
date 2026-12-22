@@ -32,8 +32,7 @@ pipeline:
     build_arm64:
       job_type: build
       stage: build
-      runner: linux-arm64-small
-      dockerd: true
+      runner: linux-arm64-medium
       image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       checkout:
         - runner
@@ -56,8 +55,7 @@ pipeline:
     build_amd64:
       job_type: build
       stage: build
-      runner: linux-amd64-small
-      dockerd: true
+      runner: linux-amd64-medium
       image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       checkout:
         - runner
@@ -122,7 +120,7 @@ pipeline:
     probe_arm64:
       job_type: build
       stage: probe
-      runner: linux-arm64-small
+      runner: linux-arm64-medium
       consumes:
         JOB_IMAGE: candidate_ghcr/image
       image: !env JOB_IMAGE
@@ -133,7 +131,7 @@ pipeline:
     probe_amd64:
       job_type: build
       stage: probe
-      runner: linux-amd64-small
+      runner: linux-amd64-medium
       consumes:
         JOB_IMAGE: candidate_ghcr/image
       image: !env JOB_IMAGE
@@ -144,8 +142,7 @@ pipeline:
     probe_docker_arm64:
       job_type: build
       stage: probe
-      runner: linux-arm64-small
-      dockerd: true
+      runner: linux-arm64-medium
       consumes:
         JOB_IMAGE: candidate_ghcr/image
       image: !env JOB_IMAGE
@@ -156,8 +153,7 @@ pipeline:
     probe_docker_amd64:
       job_type: build
       stage: probe
-      runner: linux-amd64-small
-      dockerd: true
+      runner: linux-amd64-medium
       consumes:
         JOB_IMAGE: candidate_ghcr/image
       image: !env JOB_IMAGE
@@ -241,8 +237,7 @@ checks:
     image_arm64:
       job_type: build
       stage: checks
-      runner: linux-arm64-small
-      dockerd: true
+      runner: linux-arm64-medium
       image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       checkout:
         - runner
@@ -254,8 +249,7 @@ checks:
     image_amd64:
       job_type: build
       stage: checks
-      runner: linux-amd64-small
-      dockerd: true
+      runner: linux-amd64-medium
       image: ghcr.io/pipemesh/runner:r12@sha256:842c33baf6280cf24e48a8e1bbec20cf5f2fe1c3db86eee3e0366178ce72e25a
       checkout:
         - runner

@@ -3,8 +3,8 @@
 # from Actions keeps its `sudo apt-get install`. What the Pipemesh bootstrap
 # needs (bash, git, curl, tar, and zstd, which it otherwise fetches from
 # the instance: DESIGN-V155) and what most jobs reach for: jq, Python 3,
-# Node LTS, the AWS CLI, and Docker (CLI, daemon, buildx, compose; a job with
-# `dockerd: true` gets this image's daemon started for it). Other languages
+# Node LTS, the AWS CLI, and Docker (CLI, daemon, buildx, compose; the
+# daemon a job talks to is its runner's). Other languages
 # come from a job's own image:.
 #
 # Every base and tool is pinned (the base by digest, the rest by version,
