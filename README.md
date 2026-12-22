@@ -18,7 +18,7 @@ keeps its `sudo apt-get install`, plus:
 | Cloud | AWS CLI v2 |
 | Docker | Docker Engine 29 (CLI, daemon, buildx, compose) |
 
-A job with `dockerd: true` gets this image's Docker daemon started for it.
+The Docker daemon a job talks to is its runner's: Pipemesh starts none.
 Other languages and toolchains come from the job's own `image:`, which
 Pipemesh runs as it is.
 
